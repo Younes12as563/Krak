@@ -1,0 +1,36 @@
+name: SSH Session Stable (6h Clean + Auto Restart)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 */6 * * *'  # كل 6 ساعات
+
+jobs:
+  ssh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 1440  # 24 ساعة كحد أقصى
+
+    steps:
+      - name: Install tmate
+        run: |
+          sudo apt update -y
+          sudo apt install -y tmate
+
+      - name: Start stable SSH session
+        run: |
+          echo "=============================="
+          echo "🚀 SSH SESSION STARTING"
+          echo "🔄 Auto Restart Every 6 Hours"
+          echo "=============================="
+
+          # تشغيل tmate في الخلفية
+          tmate -F -S /tmp/tmate.sock new-session -d &
+          TMATE_PID=$!
+          
+          sleep 3
+          tmate -S /tmp/tmate.sock wait tmate-ready
+
+          echo ""
+          echo "========== SSH =========="
+          tmate -S /tmp/tmate.sock display -p '#{tmate_ssh}'
+          echo ""
